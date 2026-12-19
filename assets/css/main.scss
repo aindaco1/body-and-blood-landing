@@ -234,3 +234,18 @@ figcaption span { display: block; font-size: .73rem; color: $muted; margin-top: 
   .title-cross::before, .title-cross::after { background: CanvasText; }
   .button, .retailer, .motion-toggle { border: 1px solid ButtonText; }
 }
+
+.public-share {
+  --share-surface: #200707;
+  --share-ink: #fff6e9;
+  margin-top: 1rem;
+  [data-share-open] {
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    padding: .4rem 1.15rem;
+    font-size: 1rem;
+  }
+  [data-share-open]:hover { text-decoration: underline; }
+}
