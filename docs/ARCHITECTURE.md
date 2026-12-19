@@ -74,3 +74,7 @@ The build guard scans repository files outside its excluded dependency/cache dir
 Allowed output is limited to named root files and flat `assets/css`, `assets/js`, `assets/media`, and `assets/fonts` paths. Each output file must be below 8,000,000 bytes; compressed CSS below 20,000 bytes and JavaScript below 8,000 bytes. Retailer and reading URLs must use HTTPS, and four authors must be present.
 
 These are bounded checks, not a manuscript detector or a guarantee that all content is appropriate. Review staged files and generated output before release. Build exclusions keep docs and tooling off the website; they do not make committed files private.
+
+## Public sharing
+
+The home page shares its canonical address. Instagram prepares artwork locally and keeps a separate copy action. Run `git submodule update --init` after cloning. Jekyll includes only four Site Shell 0.10.1 assets from the Platform gitlink under `_includes`. Keep the rest of that tree out of the published site.

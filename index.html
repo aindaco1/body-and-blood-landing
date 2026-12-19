@@ -104,5 +104,6 @@ layout: default
     <div class="retailers">{% for retailer in book.retailers %}<a class="retailer" href="{{ retailer.url }}"><span>{{ retailer.name }}</span><span aria-hidden="true">↗</span><small>{{ retailer.detail }}</small></a>{% endfor %}</div>
     <p class="edition-note">Paperback, hardcover, and ebook · Availability varies by retailer.</p>
     <p class="buy-authors">{% for author in book.authors %}{{ author.name }}{% unless forloop.last %}<span aria-hidden="true"> · </span>{% endunless %}{% endfor %}</p>
+    <div hidden class="public-share" data-dw-share="{{ '/assets/media/share-icons.svg' | relative_url }}" data-brand="Body and Blood" data-background="#200707" data-ink="#fff6e9"></div>
   </div>
 </section>
