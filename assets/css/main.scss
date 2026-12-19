@@ -236,6 +236,12 @@ figcaption span { display: block; font-size: .73rem; color: $muted; margin-top: 
 }
 
 .public-share {
+  --share-display: Julius, sans-serif;
+  --share-weight: 400;
+  --share-corner: 0;
+  --share-radius: 0;
+  --share-action: #a6151e;
+  --share-on-action: white;
   --share-surface: #200707;
   --share-ink: #fff6e9;
   margin-top: 1rem;
