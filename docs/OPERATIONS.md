@@ -22,6 +22,15 @@ For maintainers running checks, publishing changes, or investigating a failed re
 
 The static preview on port 4186 may remain open during tests. The Jekyll development watcher may not: it can rewrite `_site` while tests run and change the canonical URL to localhost. Port 4187 belongs to the test server; Playwright deliberately refuses to reuse an existing server there.
 
+### Local editor checks
+
+`npm test` includes the publication guard, the [editor checks](../_admin/book.test.mjs)
+and the public browser suite. For editor work, build once with `npm run build`
+and rerun `npm run test:editor`. Use the [local review](EDITING.md#review-in-the-website-editor)
+to compare the page and saved export. Preserve private drafts during cleanup.
+Stop the review server with Control-C. Keep the existing Pages CMS connection
+until the editor has been approved for cutover.
+
 ### What the checks cover
 
 `npm test` runs a production Jekyll build, [`check-publish.js`](../scripts/check-publish.js), then the Chromium suite. The tests cover main navigation/content, overflow at 320–1920 px, axe accessibility checks at phone and desktop sizes, pause/resume, reduced motion, Save-Data, navigation without JavaScript, keyboard skip navigation, and the cursor. The film test verifies that the page contacts YouTube only after Play and uses a stubbed player response. For a film release, also play the live video and check the direct watch link.

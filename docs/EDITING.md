@@ -2,6 +2,27 @@
 
 For the owner, editors, and future coding agents. Use this guide for copy and link changes; use [Design](DESIGN.md) for sources and visual decisions.
 
+## Review in the website editor
+
+After [local setup](../README.md#local-setup), run `npm run preview:content`
+and visit [Website content](http://127.0.0.1:18816/). The eight tabs cover the
+introduction, metadata, praise, excerpt, essays, audio, film and retailers.
+Each field is plain text or a public HTTPS link. The section preview updates
+as you type. Choose **Preview** to check the whole Jekyll page in desktop
+and phone layouts. Preview disables scripts and links.
+
+**Save draft** keeps a private copy under `~/.cache/dust-wave/body-and-blood/`.
+**Undo edits** restores the last save. **Discard draft** returns to the
+checked-out source. A newer save or source revision blocks a stale write.
+Copy unsaved edits before reloading. If the source itself changed, compare
+the saved text with the current site before discarding and reapplying it.
+
+**Export YAML** downloads the saved version as `book.yml` for a reviewed Git
+change. Inspect the diff against `_data/book.yml` and follow the
+[release checks](OPERATIONS.md#validate-a-change). No editor action writes to
+the checkout or publishes. Praise and author order are protected. Corrections
+to sourced material still need source review. The editor has no upload control.
+
 ## Edit the source
 
 Most public copy lives in [`_data/book.yml`](../_data/book.yml). Keep it as plain text and HTTPS URLs; do not add HTML or markdown formatting to content fields. Templates render much of this text directly.
@@ -22,7 +43,7 @@ Most public copy lives in [`_data/book.yml`](../_data/book.yml). Keep it as plai
 
 Preserve YAML indentation. Quote values containing punctuation such as `: `, and use the existing entries as the format reference. Run `npm test` after editing.
 
-[`.pages.yml`](../.pages.yml) exposes most of these fields in Pages CMS. It does not currently expose `publisher`, `publisher_url`, or `isbn`; edit those directly in YAML. There is no media uploader. The schema is present, but a working CMS account connection has not been verified.
+[`.pages.yml`](../.pages.yml) exposes most of these fields in Pages CMS. It does not currently expose `publisher`, `publisher_url`, or `isbn`; edit those directly in YAML. There is no media uploader. The local editor uses this same schema during review. Pages CMS remains connected pending approval.
 
 Some text is intentionally in templates: the visual hero title/subtitle, button labels, CrimeReads label, edition note, displayed publication year, and footer. The document title is in `_config.yml`. If changing a book identity or publication detail, search those files too; editing one YAML field does not update every visual label.
 

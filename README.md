@@ -46,6 +46,12 @@ git diff --check
 
 `npm test` builds the production site, checks what may be published, and runs the browser suite. It starts its own static server on port 4187. An active Jekyll watcher can overwrite the production build with development URLs; see [the test procedure](docs/OPERATIONS.md#validate-a-change).
 
+## Website editor review
+
+Run `npm run preview:content` and open [the local editor](http://127.0.0.1:18816/).
+See [Editing](docs/EDITING.md#review-in-the-website-editor) for drafts, previews
+and the reviewed YAML export. The public site remains static.
+
 ## Working rules
 
 Keep changes small and use the existing Liquid/YAML/CSS structure. Source content lives in [`_data/book.yml`](_data/book.yml); rendered output in `_site` is disposable. Never edit `_site` as the source of a change.

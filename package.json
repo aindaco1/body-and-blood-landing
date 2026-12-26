@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "bundle exec jekyll serve --host 127.0.0.1 --port 4186",
     "build": "JEKYLL_ENV=production bundle exec jekyll build && node scripts/check-publish.js",
-    "test": "npm run build && playwright test",
-    "test:browser": "playwright test"
+    "test": "npm run build && npm run test:editor && playwright test",
+    "test:browser": "playwright test",
+    "preview:content": "npm run build && node _admin/preview.mjs",
+    "test:editor": "node --test _admin/*.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",

@@ -45,6 +45,18 @@ Dependencies are locked in `Gemfile.lock` and `package-lock.json`. `Gemfile` use
 
 The `private: true` field in `package.json` prevents npm package publication. It does not change the GitHub repository's public visibility.
 
+## Local editorial tools
+
+The [review server](../_admin/preview.mjs) binds to loopback. Exact host,
+origin and session checks protect draft operations. The [book adapter](../_admin/book.mjs)
+reads the existing schema and edits only changed top-level YAML ranges. It checks
+the parsed result against the proposed fields and the original protected values.
+The server uses a temporary Jekyll source directory for the scriptless preview.
+
+The dashboard reuses tabs, dirty controls, text escaping and the unsaved-change
+guard from the pinned Platform Admin Shell. No editor assets, drafts, extra
+dependencies or new routes ship with the site. Public sharing stays unchanged.
+
 ## Rendering contracts
 
 Liquid renders content during the build. Links, navigation, purchase options, and readable content work without JavaScript. Existing section targets are `#main`, `#about`, `#read`, `#film`, and `#buy`. The praise heading has `id="praise-title"`; there is no `#praise` section target.
