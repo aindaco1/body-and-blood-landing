@@ -3,18 +3,26 @@
   "version": "1.0.0",
   "private": true,
   "description": "The book landing page for Body and Blood: Catholic Horror in America.",
-  "engines": { "node": ">=24.22.1 <25 || >=26.12.1 <27" },
+  "engines": {
+    "node": ">=24.22.1 <25 || >=26.12.1 <27"
+  },
   "scripts": {
     "dev": "bundle exec jekyll serve --host 127.0.0.1 --port 4186",
-    "build": "JEKYLL_ENV=production bundle exec jekyll build && node scripts/check-publish.js",
+    "build": "JEKYLL_ENV=production bundle exec jekyll build && node _admin/assets.mjs && node scripts/check-publish.js",
     "test": "npm run build && npm run test:editor && playwright test",
     "test:browser": "playwright test",
     "preview:content": "npm run build && node _admin/preview.mjs",
-    "test:editor": "node --test _admin/*.test.mjs"
+    "test:editor": "node --test _admin/*.test.mjs",
+    "build:admin": "wrangler deploy --dry-run --config _admin/wrangler.jsonc"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",
     "@playwright/test": "1.62.1",
+    "esbuild": "0.28.1",
+    "jose": "6.2.10",
+    "liquidjs": "10.31.1",
+    "miniflare": "5.20260828.0-alpha",
+    "wrangler": "4.127.1",
     "yaml": "2.9.0"
   }
 }

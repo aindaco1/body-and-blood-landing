@@ -46,7 +46,13 @@ git diff --check
 
 `npm test` builds the production site, checks what may be published, and runs the browser suite. It starts its own static server on port 4187. An active Jekyll watcher can overwrite the production build with development URLs; see [the test procedure](docs/OPERATIONS.md#validate-a-change).
 
-## Website editor review
+## Website editor
+
+Open [Admin](https://bodyandbloodbook.com/admin/) and request a sign-in email.
+The hosted editor supports private drafts, previews and approved publishing.
+See [Editing](docs/EDITING.md#publish-in-the-dashboard) for access and date pickers.
+
+### Local review
 
 Run `npm run preview:content` and open [the local editor](http://127.0.0.1:18816/).
 See [Editing](docs/EDITING.md#review-in-the-website-editor) for drafts, previews

@@ -26,7 +26,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff
 const shell='_includes/dust-wave-platform/packages/admin-shell/src/';
 function asset(path){
   if(path==='/')return '_admin/index.html';
-  if(['/editor.css','/editor.js'].includes(path))return '_admin'+path;
+  if(['/editor.css','/editor.js','/dates.js'].includes(path))return '_admin'+path;
   if(/^\/shell\/(tabs|dirty-controls|unsaved-changes|editor-codec)(-browser)?\.js$/.test(path))return shell+path.slice(7);
   if(/^\/assets\/(media|css|fonts)\/[a-z0-9_-]+\.(webp|jpg|svg|css|woff2)$/.test(path))return '_site'+path;
 }

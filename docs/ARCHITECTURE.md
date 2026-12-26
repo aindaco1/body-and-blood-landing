@@ -18,7 +18,7 @@ YAML content + Liquid templates + SCSS + static assets
              bodyandbloodbook.com
 ```
 
-Cloudflare supplies DNS. GitHub Pages serves the site and its HTTPS certificate. There is no Worker, R2 bucket, server-side application, database, or checkout integration. Retailer links lead to external stores.
+Cloudflare supplies DNS. GitHub Pages serves the site and its HTTPS certificate. The public page has no dependency on the private editor. Its separate Worker handles sign-in, drafts and publication approvals. Retailer links lead to external stores.
 
 The project follows Zema's architecture but is an independent repository. It does not import Zema or Dust Wave Platform, and releases do not require changes in either project. All fonts, artwork, and the film poster are served from this repository. YouTube serves the film on request.
 
@@ -33,7 +33,7 @@ The project follows Zema's architecture but is an independent repository. It doe
 | [`assets/css/main.scss`](../assets/css/main.scss) | Typography, color, layout, responsive rules, cursor, focus styles |
 | [`assets/js/main.js`](../assets/js/main.js) | Decorative background motion and the film's Play control |
 | [`_config.yml`](../_config.yml) | Site URL, compressed SCSS, build exclusions |
-| [`.pages.yml`](../.pages.yml) | Pages CMS fields for editing the YAML file |
+| [`fields.json`](../_admin/fields.json) | Shared dashboard fields for editing the YAML file |
 | [`CNAME`](../CNAME), [`robots.txt`](../robots.txt), [`sitemap.xml`](../sitemap.xml) | Domain, crawling, and homepage discovery |
 | [`scripts/check-publish.js`](../scripts/check-publish.js) | Publication checks and size budgets |
 | [`tests/e2e/site.spec.js`](../tests/e2e/site.spec.js) | Browser behavior and automated accessibility checks |
@@ -54,8 +54,13 @@ the parsed result against the proposed fields and the original protected values.
 The server uses a temporary Jekyll source directory for the scriptless preview.
 
 The dashboard reuses tabs, dirty controls, text escaping and the unsaved-change
-guard from the pinned Platform Admin Shell. No editor assets, drafts, extra
-dependencies or new routes ship with the site. Public sharing stays unchanged.
+guard from the pinned Platform Admin Shell. The static build ships only the sign-in page and a snapshot of already
+public content alongside the book site. The separate Worker protects editor
+assets, renders private previews using the bundled Liquid templates in the
+browser and keeps drafts and approval records in D1. A main-branch workflow
+uses GitHub OIDC to read approved changes, verifies the source revision and
+writes the reviewed YAML before starting the normal checked deployment.
+The Pages CMS installation and configuration have been retired.
 
 ## Rendering contracts
 
@@ -63,7 +68,7 @@ Liquid renders content during the build. Links, navigation, purchase options, an
 
 Book JSON-LD uses the YAML title, subtitle, description, ISBN, publisher, and four authors. The browser title uses `_config.yml`. Some visual labels remain in templates; see [Content editing](EDITING.md) before renaming the book or changing credits.
 
-Listening cards render from the ordered `podcasts` array in `_data/book.yml`. The Pages CMS schema exposes the same list, and the publication guard checks every podcast URL. Dates and durations are optional. Audio stays on the source publication's page; no player or audio file loads on this site.
+Listening cards render from the ordered `podcasts` array in `_data/book.yml`. The editor schema exposes the same list, and the publication guard checks every podcast URL. Dates and durations are optional. Audio stays on the source publication's page; no player or audio file loads on this site.
 
 The film initially renders a local poster, credits, and a direct YouTube watch link. Pressing Play creates one privacy-enhanced YouTube iframe and moves keyboard focus to it. The watch link remains available if the embed is blocked. The sound credits use native `details` and work without JavaScript.
 

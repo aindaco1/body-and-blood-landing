@@ -2,12 +2,20 @@
 
 For the owner, editors, and future coding agents. Use this guide for copy and link changes; use [Design](DESIGN.md) for sources and visual decisions.
 
+## Publish in the dashboard
+
+1. Open [Admin](https://bodyandbloodbook.com/admin/) and enter an approved address. Complete Turnstile, then open the one-time email link within 15 minutes and continue to the dashboard. Use the same browser for editing. Sign out on shared devices.
+2. Under **Account**, either original owner can add or revoke other admins. Share the sign-in URL after adding someone. No invitation goes out automatically. Added admins can edit and publish. Only owners manage access.
+3. Choose a section. Use the calendar for excerpt and podcast dates, or clear an optional date. On the website dates appear as month, day and year. Source dates keep their existing format.
+4. Save the draft, then preview the page at phone and desktop widths. Check links and sourced text. Saving leaves the public site unchanged. Coordinate edits with other admins. Reload after a conflict and compare the latest copy before reapplying edits.
+5. Approve publication after preview. Use Publish within 15 minutes of previewing the saved revision. The scheduled publisher checks for approved work every 15 minutes. Allow time for checks and deployment, then verify the public page. See [Operations](OPERATIONS.md#hosted-editor).
+
 ## Review in the website editor
 
 After [local setup](../README.md#local-setup), run `npm run preview:content`
 and visit [Website content](http://127.0.0.1:18816/). The eight tabs cover the
 introduction, metadata, praise, excerpt, essays, audio, film and retailers.
-Each field is plain text or a public HTTPS link. The section preview updates
+Each field is plain text, a date or a public HTTPS link. The section preview updates
 as you type. Choose **Preview** to check the whole Jekyll page in desktop
 and phone layouts. Preview disables scripts and links.
 
@@ -19,7 +27,7 @@ the saved text with the current site before discarding and reapplying it.
 
 **Export YAML** downloads the saved version as `book.yml` for a reviewed Git
 change. Inspect the diff against `_data/book.yml` and follow the
-[release checks](OPERATIONS.md#validate-a-change). No editor action writes to
+[release checks](OPERATIONS.md#validate-a-change). No local editor action writes to
 the checkout or publishes. Praise and author order are protected. Corrections
 to sourced material still need source review. The editor has no upload control.
 
@@ -43,7 +51,7 @@ Most public copy lives in [`_data/book.yml`](../_data/book.yml). Keep it as plai
 
 Preserve YAML indentation. Quote values containing punctuation such as `: `, and use the existing entries as the format reference. Run `npm test` after editing.
 
-[`.pages.yml`](../.pages.yml) exposes most of these fields in Pages CMS. It does not currently expose `publisher`, `publisher_url`, or `isbn`; edit those directly in YAML. There is no media uploader. The local editor uses this same schema during review. Pages CMS remains connected pending approval.
+Both editors use the same [fields](../_admin/fields.json). Edit protected metadata in YAML with source review. Keep private assets outside the project.
 
 Some text is intentionally in templates: the visual hero title/subtitle, button labels, CrimeReads label, edition note, displayed publication year, and footer. The document title is in `_config.yml`. If changing a book identity or publication detail, search those files too; editing one YAML field does not update every visual label.
 

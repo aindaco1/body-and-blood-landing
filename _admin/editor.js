@@ -1,8 +1,10 @@
+import {dateInput,dateLabel} from './dates.js';
 import {mountAccessibleTabs} from '/shell/tabs.js';
 import {mountUnsavedChangesGuard} from '/shell/unsaved-changes.js';
 import {setDirtyButtonState} from '/shell/dirty-controls.js';
 import {escapeEditorAttribute as escape} from '/shell/editor-codec.js';
 
+const hosted=location.hostname!=='127.0.0.1';
 const $=s=>document.querySelector(s);
 const tabs={
   intro:['Introduction','About the book','about','The first paragraph appears in larger type. Each paragraph is plain text.'],
@@ -23,24 +25,24 @@ const groups=new Map();
 const guard=mountUnsavedChangesGuard({hasUnsavedChanges:dirty});
 function state(){
   if(!row)return;
-  $('#state').textContent=row.stale?'Source changed':dirty()?'Unsaved edits':row.draft?'Local draft':'Up to date';
-  setDirtyButtonState($('#save'),dirty(),'Save draft','Save draft',{forceDisabled:busy||row.stale});
+  $('#state').textContent=row.locked?(row.state==='queued'?'Queued for publication':'Deploying · reload to check'):row.state==='rejected'?'Review and save again':row.stale?'Source changed':dirty()?'Unsaved edits':row.draft?(hosted?'Draft saved':'Local draft'):'Up to date';
+  setDirtyButtonState($('#save'),dirty()||row.state==='rejected','Save draft','Save draft',{forceDisabled:busy||row.stale||row.locked});
   $('#undo').disabled=!dirty()||busy;
   $('#discard').hidden=!row.draft;
-  $('#export').hidden=!row.draft||dirty()||row.stale;
-  $('#preview').disabled=row.stale||busy;
-  $('#work').inert=busy;
+  $('#export').hidden=hosted||!row.draft||dirty()||row.stale;
+  $('#preview').disabled=row.stale||busy||row.locked;
+  $('#work').inert=busy||!!row.locked;
 }
-async function action(op,done){
+async function action(op,done,token){
   if(busy)return;
   busy=true;state();$('#error').textContent='';
   try{
-    const res=await fetch('/'+op,op==='open'?{}:{method:'POST',
-      headers:{'Content-Type':'application/json','X-Editor-Session':row.nonce},
-      body:JSON.stringify({sha:row.sha,revision:row.revision,values})});
+    const res=await fetch((hosted?'/api/book/':'/')+op,op==='open'?{}:{method:'POST',
+      headers:{'Content-Type':'application/json',...(hosted?{'x-dustwave-csrf':$('meta[name=csrf]').content}:{'X-Editor-Session':row.nonce})},
+      body:JSON.stringify({sha:row.sha,revision:row.revision,values,token})});
     const result=await res.json();
     if(!res.ok)throw Error(result.message);
-    done(result);
+    await done(result);
   }catch(e){$('#error').textContent=e.message;$('#error').scrollIntoView({block:'center'});}
   finally{busy=false;state();}
 }
@@ -68,7 +70,7 @@ function field(f,path){
   if(f.fields)return f.fields.map(child=>field(child,path+'.'+child.name)).join('');
   const attr=`data-key="${path}" ${locked?'readonly':''}`;
   const control=f.type==='text'?`<textarea rows="2" ${attr}>${esc(value)}</textarea>`:
-    `<input type="${f.name==='url'?'url':'text'}" ${attr} value="${esc(value)}">`;
+    `<input type="${f.type==='date'?'date':f.name==='url'?'url':'text'}" ${attr} value="${esc(f.type==='date'?dateInput(value):value)}">`;
   return `<label class="field"><span>${label==='Url'?'URL':label}</span>${control}</label>`;
 }
 function draw(key){
@@ -118,7 +120,7 @@ $('#panels').addEventListener('toggle',e=>{
 $('#panels').oninput=({target})=>{
   if(target.readOnly||!target.dataset.key)return;
   const keys=target.dataset.key.split('.'),last=keys.pop();
-  (keys.length?locate(keys.join('.')):values)[last]=target.value;
+  (keys.length?locate(keys.join('.')):values)[last]=target.type==='date'?dateLabel(target.value):target.value;
   const details=target.closest('details');
   if(details)details.querySelector('summary').innerHTML=caption(locate(details.dataset.entry),0);
   state();card();
@@ -142,13 +144,19 @@ $('#panels').onclick=e=>{
 };
 $('#save').onclick=()=>action('save',open);
 $('#undo').onclick=()=>{if(guard.confirmTransition('Undo unsaved edits?'))open(row);};
-$('#discard').onclick=()=>{if(confirm('Discard the local draft and unsaved changes?'))action('discard',open);};
+$('#discard').onclick=()=>{if(confirm('Discard the saved draft and unsaved changes?'))action('discard',open);};
 $('#export').onclick=()=>action('export',({source})=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([source],{type:'application/yaml'}));a.download='book.yml';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 });
-$('#preview').onclick=()=>action('preview',({html})=>{
+$('#preview').onclick=()=>action('preview',async({html,book,token})=>{
+  if(hosted)html=await (await import('/liquid.js')).render(book);
+  $('#publish').hidden=!token;
+  $('#publish').onclick=()=>{
+    if(!confirm('Publish this saved draft to bodyandbloodbook.com?'))return;
+    $('dialog').close();action('publish',open,token);
+  };
   const frame=$('iframe');
   frame.onload=()=>{
     const doc=frame.contentDocument;

@@ -28,8 +28,26 @@ The static preview on port 4186 may remain open during tests. The Jekyll develop
 and the public browser suite. For editor work, build once with `npm run build`
 and rerun `npm run test:editor`. Use the [local review](EDITING.md#review-in-the-website-editor)
 to compare the page and saved export. Preserve private drafts during cleanup.
-Stop the review server with Control-C. Keep the existing Pages CMS connection
-until the editor has been approved for cutover.
+Stop the review server with Control-C. Keep local exports under review.
+
+## Hosted editor
+
+The [Worker config](../_admin/wrangler.jsonc) binds the private `BOOK` database
+and the `EMAIL` sender. Provision an empty database with `_admin/auth.sql` and
+`_admin/website.sql`. Take a recovery bookmark before schema changes. Store
+`ADMIN_EMAIL`, `CO_ADMIN_EMAIL`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`
+as Worker secrets. Restrict Turnstile to the site hostname and `book_admin`
+action. Only the two configured owners manage grants. Removal invalidates
+the added user's outstanding sessions. Sessions expire after 12 hours.
+
+After `npm test`, upload a version with `npx wrangler versions upload --config _admin/wrangler.jsonc`,
+check bindings, then deploy that version with the same config. Confirm that
+`/admin/` on the public host shows sign-in and that the Worker denies anonymous
+draft and publication requests. Run `gh workflow run content.yml --ref main`
+to check the signed queue. For a failed release, check that workflow and
+Pages before retrying. Disable the publisher if needed, roll the Worker back
+to its previous version and revert the corresponding Git change. Preserve D1
+and the Platform pin associated with the version being restored.
 
 ### What the checks cover
 

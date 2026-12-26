@@ -6,9 +6,17 @@ import {join} from 'node:path';
 import {chromium} from '@playwright/test';
 import {parse} from 'yaml';
 import {book,revise} from './book.mjs';
+import {dateInput,dateLabel} from './dates.js';
 import {serve} from './preview.mjs';
 
 const row=book();
+test('date controls preserve calendar labels without timezone shifts',()=>{
+  for(const value of [row.values.excerpt.date,...row.values.podcasts.map(item=>item.date).filter(Boolean),'February 29, 2028'])
+    assert.equal(dateLabel(dateInput(value)),value);
+  assert.equal(dateInput('February 29, 2027'),'');
+  assert.equal(dateLabel('2026-02-31'),'');
+  assert.equal(dateLabel(''),'');
+});
 test('unchanged YAML is byte stable, including the ISBN, quotations and optional fields',()=>{
   assert.equal(revise(row,row.values),row.source);
   const data=structuredClone(row.values);
@@ -79,6 +87,13 @@ test('all eight sections fit, save, reload, render through Jekyll and export wit
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
   }
+  await page.click('#tab-excerpt');
+  const date=page.locator('[data-key="excerpt.date"]');
+  assert.equal(await date.getAttribute('type'),'date');
+  assert.equal(await date.inputValue(),dateInput(row.values.excerpt.date));
+  await date.fill('2028-02-29');
+  await page.click('#tab-podcasts');
+  assert.equal(await page.locator('#panel-podcasts input[type="date"]').count(),row.values.podcasts.length);
   await page.click('#tab-praise');
   assert.ok(await page.locator('[data-key="praise.0.quote"]').evaluate(el=>el.readOnly));
   await page.click('#tab-intro');
@@ -100,6 +115,7 @@ test('all eight sections fit, save, reload, render through Jekyll and export wit
   const download=page.waitForEvent('download');
   await page.click('#export');
   const source=await readFile(await (await download).path(),'utf8');
+  assert.equal(parse(source).excerpt.date,'February 29, 2028');
   assert.equal(parse(source).intro.title,'Temporary introduction');
   assert.deepEqual(parse(source).praise,row.values.praise);
   page.once('dialog',dialog=>dialog.accept());
