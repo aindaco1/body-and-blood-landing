@@ -12,5 +12,5 @@ Static book landing page built on the same Jekyll / GitHub Pages architecture as
 - The GIF is purely decorative. Honor reduced motion, Save-Data, hidden tabs, and the pause button. Typography never animates.
 - Use the Catholic crucifix cursor only on fine pointers. Retain keyboard focus, skip link, and native touch behavior.
 - Preserve independent rollback through Git history. No changes belong in Zema or dust-wave-platform for this site.
-- Deployment: GitHub Actions verifies before deploying GitHub Pages. Cloudflare owns DNS; no Worker or R2 resources are needed.
+- Deployment: GitHub Actions verifies before deploying GitHub Pages. Keep the public site static. The dedicated admin Worker owns authentication, draft storage in D1 and the approved publication queue. See docs/OPERATIONS.md before updating it.
 - Update the relevant guide when changing its documented behavior. Documentation is excluded from the site build but is public in this GitHub repository.

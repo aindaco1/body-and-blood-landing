@@ -1,0 +1,39 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "body-and-blood-admin",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../.wrangler/book-assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "vars": {
+    "SITE_BASE": "https://bodyandbloodbook.com",
+    "API_BASE": "https://body-and-blood-admin.jogo.workers.dev",
+    "LOGIN_FROM": "community@digest.dustwave.xyz"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": [
+        "community@digest.dustwave.xyz"
+      ]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "BOOK",
+      "database_id": "f35c2807-1190-4abe-b8b5-52fd4bde6f10",
+      "database_name": "body-and-blood-admin"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "37 * * * *"
+    ]
+  }
+}

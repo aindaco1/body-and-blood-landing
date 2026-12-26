@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website editor · Body + Blood</title>
+<link rel="icon" href="/assets/media/favicon.svg">
+<link rel="stylesheet" href="/editor.css">
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Body <b>+</b> Blood</div><span class="divider"></span><span class="admin">Site editor</span><span class="local">Local review</span></div></header>
+<main class="wrap">
+  <div class="heading">
+    <h1>Website content</h1>
+    <div class="actions">
+      <span id="state" role="status">Opening…</span>
+      <button id="preview" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+      <button class="primary" id="save" disabled>Save draft</button>
+    </div>
+  </div>
+  <p id="error" role="alert"></p>
+  <div id="work" hidden>
+    <div role="tablist" aria-label="Book sections"></div>
+    <div class="layout">
+      <section>
+        <div id="panels"></div>
+        <div class="foot"><button id="undo" disabled>Undo edits</button><button id="discard" hidden>Discard draft</button><button id="export" hidden>Export YAML ↓</button></div>
+      </section>
+      <aside aria-label="Live section preview">
+        <div class="stage"><span class="live">Section preview</span><div id="card"></div></div>
+        <p id="note"></p>
+      </aside>
+    </div>
+  </div>
+</main>
+<dialog aria-label="Website preview">
+  <div class="actions"><strong>Website preview</strong><button data-width="100%">Desktop</button><button data-width="390px">Phone</button><button class="primary" id="publish" hidden>Publish</button><button id="close">Close</button></div>
+  <iframe title="Book website" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+</dialog>
+<script type="module" src="/editor.js"></script>
+</body>
+</html>

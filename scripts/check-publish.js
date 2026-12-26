@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { gzipSync } = require('node:zlib');
 const YAML = require('yaml');
 
-const omitted = new Set(['.git', 'node_modules', 'vendor', '.bundle', '.jekyll-cache', '.sass-cache', 'test-results', 'playwright-report']);
+const omitted = new Set(['.git', '.wrangler', 'node_modules', 'vendor', '.bundle', '.jekyll-cache', '.sass-cache', 'test-results', 'playwright-report']);
 function files(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     if (omitted.has(entry.name)) return [];
@@ -21,7 +21,7 @@ for (const file of files('.')) {
   fs.closeSync(descriptor);
   assert(!header.includes(Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d])), `PDF data found under another name: ${file}`);
 }
-const allowedRoots = new Set(['index.html', '404.html', 'CNAME', 'robots.txt', 'sitemap.xml']);
+const allowedRoots = new Set(['index.html', '404.html', 'CNAME', 'robots.txt', 'sitemap.xml','admin/index.html','admin/login.js','admin/login.css','assets/book.json']);
 for (const file of files('_site')) {
   const relative = path.relative('_site', file);
   assert(allowedRoots.has(relative) || /^assets\/(css|js|media|fonts)\/[a-z0-9_.-]+$/i.test(relative), `Unexpected public file: ${relative}`);
