@@ -21,7 +21,8 @@ for (const file of files('.')) {
   fs.closeSync(descriptor);
   assert(!header.includes(Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d])), `PDF data found under another name: ${file}`);
 }
-const allowedRoots = new Set(['index.html', '404.html', 'CNAME', 'robots.txt', 'sitemap.xml','admin/index.html','admin/login.js','admin/login.css','assets/book.json']);
+const allowedRoots = new Set(['index.html', '404.html', 'CNAME', 'robots.txt', 'sitemap.xml','admin/index.html','admin/dashboard.js','admin/login.css',
+  'admin/editor.js','admin/editor.css','admin/liquid.js','admin/account.css','admin/template.json','assets/book.json']);
 for (const file of files('_site')) {
   const relative = path.relative('_site', file);
   assert(allowedRoots.has(relative) || /^assets\/(css|js|media|fonts)\/[a-z0-9_.-]+$/i.test(relative), `Unexpected public file: ${relative}`);

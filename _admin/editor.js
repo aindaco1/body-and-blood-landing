@@ -5,6 +5,7 @@ import {setDirtyButtonState} from '/shell/dirty-controls.js';
 import {escapeEditorAttribute as escape} from '/shell/editor-codec.js';
 
 const hosted=location.hostname!=='127.0.0.1';
+const request=hosted?(await import('/admin/dashboard.js')).dashboard.fetch:fetch;
 const $=s=>document.querySelector(s);
 const tabs={
   intro:['Introduction','About the book','about','The first paragraph appears in larger type. Each paragraph is plain text.'],
@@ -37,8 +38,8 @@ async function action(op,done,token){
   if(busy)return;
   busy=true;state();$('#error').textContent='';
   try{
-    const res=await fetch((hosted?'/api/book/':'/')+op,op==='open'?{}:{method:'POST',
-      headers:{'Content-Type':'application/json',...(hosted?{'x-dustwave-csrf':$('meta[name=csrf]').content}:{'X-Editor-Session':row.nonce})},
+    const res=await request((hosted?'/api/book/':'/')+op,op==='open'?{}:{method:'POST',
+      headers:{'Content-Type':'application/json',...(hosted?{}:{'X-Editor-Session':row.nonce})},
       body:JSON.stringify({sha:row.sha,revision:row.revision,values,token})});
     const result=await res.json();
     if(!res.ok)throw Error(result.message);
@@ -151,7 +152,7 @@ $('#export').onclick=()=>action('export',({source})=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 });
 $('#preview').onclick=()=>action('preview',async({html,book,token})=>{
-  if(hosted)html=await (await import('/liquid.js')).render(book);
+  if(hosted)html=await (await import('/admin/liquid.js')).render(book);
   $('#publish').hidden=!token;
   $('#publish').onclick=()=>{
     if(!confirm('Publish this saved draft to bodyandbloodbook.com?'))return;

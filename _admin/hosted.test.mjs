@@ -47,14 +47,42 @@ test('hosted book preview renders all sections from the current templates',async
   const current=await edit({prepare:()=>({first:()=>null})},row,'owner','open');
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
+  const {vars:{SITE_BASE:origin,API_BASE:api}}=JSON.parse(readFileSync('_admin/wrangler.jsonc','utf8'));
+  const calls=[];
   await page.route('**/*',async route=>{
-    const {pathname}=new URL(route.request().url());
-    if(pathname==='/admin/')return route.fulfill({contentType:'text/html',body:readFileSync('.wrangler/book-assets/book.html','utf8').replace('</head>','<meta name="csrf" content="test"></head>')});
-    if(pathname.endsWith('/open'))return route.fulfill({json:current});
-    if(pathname.endsWith('/preview'))return route.fulfill({json:{book:{...current.values,publisher_url:row.publisher_url},token:'ok'}});
-    return route.fulfill({path:'.wrangler/book-assets'+pathname});
+    const request=route.request(),url=new URL(request.url()),path=url.pathname;
+    if(url.origin===origin&&path.startsWith('/admin/')){
+      return route.fulfill({path:'_site'+path+(path.endsWith('/')?'index.html':'')});
+    }
+    if(url.origin!==api)return route.fulfill({status:204});
+    const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type,Authorization,x-dustwave-csrf',
+      'Access-Control-Allow-Methods':'GET,POST,PUT,DELETE'};
+    const reply=json=>route.fulfill({headers,json});
+    if(request.method()==='OPTIONS')return route.fulfill({headers,status:204});
+    if(request.headers().origin!==origin)return route.fulfill({status:403});
+    calls.push(path);
+    if(path.endsWith('/exchange')){
+      assert.equal(new URL(page.url()).hash,'');
+      assert.equal(request.postDataJSON().token,'sample');
+      return reply({sessionToken:'tab',csrfToken:'csrf'});
+    }
+    if(path.endsWith('/start'))return reply({siteKey:'test'});
+    assert.equal(request.headers().authorization,'Bearer tab');
+    if(request.method()!=='GET')assert.equal(request.headers()['x-dustwave-csrf'],'csrf');
+    if(path.endsWith('/session'))return reply({csrfToken:'csrf'});
+    if(path.endsWith('/users'))return reply({email:'test@example.test',owner:true,users:[]});
+    if(path.endsWith('/logout'))return reply({ok:true});
+    if(path.endsWith('/open'))return reply(current);
+    if(path.endsWith('/preview'))return reply({book:{...current.values,publisher_url:row.publisher_url},token:'ok'});
+    return route.fulfill({status:404});
   });
-  await page.goto('https://admin.example.test/admin/');
+  await page.goto(origin+'/admin/#magic-link=sample');
+  await page.locator('[data-account]').waitFor();
+  assert.equal(page.url(),origin+'/admin/');
+  await page.reload();
+  await page.locator('[data-account]').waitFor();
+  assert.equal(calls.filter(path=>path.endsWith('/exchange')).length,1);
+  assert.ok(calls.includes('/v1/admin/session'));
   await page.click('#tab-excerpt');
   await page.click('#preview');
   await page.locator('dialog[open]').waitFor();
@@ -65,5 +93,12 @@ test('hosted book preview renders all sections from the current templates',async
   assert.equal(await frame.locator('.podcast-card').count(),current.values.podcasts.length);
   assert.equal(await frame.locator('script,iframe,form').count(),0);
   assert.ok(await page.isVisible('#publish'));
+  await page.keyboard.press('Escape');
+  await page.click('[data-account]');
+  await page.locator('[data-identity]').getByText('test@example.test').waitFor();
+  await page.click('[data-logout]');
+  await page.locator('[data-sign-in]').waitFor();
+  assert.equal(await page.evaluate(()=>sessionStorage.length),0);
+  assert.equal(page.url(),origin+'/admin/');
   assert.deepEqual(errors,[]);
 });
