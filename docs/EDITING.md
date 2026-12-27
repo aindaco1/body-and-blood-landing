@@ -4,7 +4,7 @@ For the owner, editors, and future coding agents. Use this guide for copy and li
 
 ## Publish in the dashboard
 
-1. Open [Admin](https://bodyandbloodbook.com/admin/) and enter an approved address. Complete Turnstile, then open the one-time email link within 15 minutes to open the dashboard directly. Use the same browser for editing. Sign out on shared devices.
+1. Open [Admin](https://bodyandbloodbook.com/admin/) and enter an approved address. Complete Turnstile, then open the one-time email link within 15 minutes to open the dashboard directly. Edit in the tab that opens from the email. Reloading restores the session for up to 12 hours. A new tab may require a new link. Sign out on shared devices.
 2. Under **Account**, either original owner can add or revoke other admins. Share the sign-in URL after adding someone. No invitation goes out automatically. Added admins can edit and publish. Only owners manage access.
 3. Choose a section. Use the calendar for excerpt and podcast dates, or clear an optional date. On the website dates appear as month, day and year. Source dates keep their existing format.
 4. Save the draft, then preview the page at phone and desktop widths. Check links and sourced text. Saving leaves the public site unchanged. Coordinate edits with other admins. Reload after a conflict and compare the latest copy before reapplying edits.

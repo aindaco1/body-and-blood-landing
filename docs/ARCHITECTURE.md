@@ -1,6 +1,6 @@
 # Architecture
 
-For developers maintaining the site. This describes the implementation as of October 30, 2026; the linked source files remain authoritative.
+For developers maintaining the site. The linked source files describe the current implementation.
 
 ## Build and hosting
 
@@ -20,7 +20,7 @@ YAML content + Liquid templates + SCSS + static assets
 
 Cloudflare supplies DNS. GitHub Pages serves the site and its HTTPS certificate. The public page has no dependency on the private editor. Its separate Worker handles sign-in, drafts and publication approvals. Retailer links lead to external stores.
 
-The project follows Zema's architecture but is an independent repository. It does not import Zema or Dust Wave Platform, and releases do not require changes in either project. All fonts, artwork, and the film poster are served from this repository. YouTube serves the film on request.
+The project follows Zema's architecture but is an independent repository. The editor pins Dust Wave Platform independently of Zema. All fonts, artwork, and the film poster are served from this repository. YouTube serves the film on request.
 
 ## Source map
 
@@ -41,7 +41,7 @@ The project follows Zema's architecture but is an independent repository. It doe
 | [`.github/workflows/check.yml`](../.github/workflows/check.yml) | Pull-request checks; no deployment |
 | [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) | Build and Pages deployment on `main` or manual dispatch |
 
-Dependencies are locked in `Gemfile.lock` and `package-lock.json`. `Gemfile` uses the `github-pages` gem. npm dependencies support validation; there is no JavaScript application bundle.
+Dependencies are locked in `Gemfile.lock` and `package-lock.json`. `Gemfile` uses the `github-pages` gem. npm dependencies validate the book site and bundle the admin interface separately.
 
 The `private: true` field in `package.json` prevents npm package publication. It does not change the GitHub repository's public visibility.
 
@@ -54,10 +54,16 @@ the parsed result against the proposed fields and the original protected values.
 The server uses a temporary Jekyll source directory for the scriptless preview.
 
 The dashboard reuses tabs, dirty controls, text escaping and the unsaved-change
-guard from the pinned Platform Admin Shell. The static build ships only the sign-in page and a snapshot of already
-public content alongside the book site. The separate Worker protects editor
-assets, renders private previews using the bundled Liquid templates in the
-browser and keeps drafts and approval records in D1. A main-branch workflow
+guard from the pinned Platform Admin Shell. GitHub Pages serves the sign-in form
+and static editor at `/admin/`. The build includes only trusted interface
+templates, scripts, styles and a snapshot of published content. The browser
+renders previews from the bundled Liquid templates after sign-in.
+
+Sign-in links return directly to the same path. Admin Shell clears the link
+fragment and exchanges it once for a tab session. Worker Core checks the exact
+site origin, session and current grants before reading private data. Changes
+also require the CSRF token. The separate Worker keeps drafts and approvals
+in D1. A main-branch workflow
 uses GitHub OIDC to read approved changes, verifies the source revision and
 writes the reviewed YAML before starting the normal checked deployment.
 The Pages CMS installation and configuration have been retired.

@@ -41,9 +41,12 @@ action. Only the two configured owners manage grants. Removal invalidates
 the added user's outstanding sessions. Sessions expire after 12 hours.
 
 After `npm test`, upload a version with `npx wrangler versions upload --config _admin/wrangler.jsonc`,
-check bindings, then deploy that version with the same config. Confirm that
-`/admin/` on the public host shows sign-in and that the Worker denies anonymous
-draft and publication requests. Run `gh workflow run content.yml --ref main`
+check bindings, then deploy that version with the same config. Deploy the corresponding Pages build and check
+[Admin](https://bodyandbloodbook.com/admin/) for both entry and editing.
+The Worker is an API. Its former sign-in and dashboard paths redirect to
+the book site. Verify that anonymous requests cannot read drafts or the
+publication queue. Test a sign-in link, refresh and sign out in the same tab.
+A switch from the former cookie login requires a fresh link. Run `gh workflow run content.yml --ref main`
 to check the signed queue. For a failed release, check that workflow and
 Pages before retrying. Disable the publisher if needed, roll the Worker back
 to its previous version and revert the corresponding Git change. Preserve D1
