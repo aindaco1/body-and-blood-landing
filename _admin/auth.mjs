@@ -1,7 +1,7 @@
 import {siteAdmin} from '../_includes/dust-wave-platform/packages/worker-core/src/passwordless.js';
 import {verifyTurnstile} from '../_includes/dust-wave-platform/packages/worker-core/src/turnstile.js';
 import {sha256Hex} from '../_includes/dust-wave-platform/packages/worker-core/src/crypto.js';
-import {renderNoticeHtml} from '../_includes/dust-wave-platform/packages/worker-core/src/email-notice.js';
+import {renderSignInEmail} from '../_includes/dust-wave-platform/packages/worker-core/src/email-notice.js';
 const brand={name:'Body + Blood',display:'serif',canvas:'#160e0f',surface:'#211719',ink:'#fff6e9',accent:'#ff9386'};
 
 const owners=env=>[env.ADMIN_EMAIL,env.CO_ADMIN_EMAIL].filter(Boolean).map(v=>v.trim().toLowerCase());
@@ -40,8 +40,7 @@ async function sendLink(env,email,token){
   const href=env.API_BASE+'/enter/#magic-link='+token;
   const subject='Sign in to '+brand.name;
   const note='Use this link once within 15 minutes. If you didn’t request it, ignore this email.';
-  const text=subject+'\n\n'+href+'\n\n'+note;
-  const html=renderNoticeHtml(brand,{heading:'Website sign-in',blocks:[{label:'Open dashboard',href},note]});
+  const {text,html}=renderSignInEmail(brand,{heading:subject,label:'Open dashboard',href,note});
   const result=await env.EMAIL.send({from:{email:env.LOGIN_FROM,name:brand.name},to:email,subject,text,html});
   if(!result?.messageId)throw Error('Sign-in mail unavailable');
 }
