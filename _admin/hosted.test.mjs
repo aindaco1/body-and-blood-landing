@@ -76,9 +76,11 @@ test('hosted book preview renders all sections from the current templates',async
     if(path.endsWith('/preview'))return reply({book:{...current.values,publisher_url:row.publisher_url},token:'ok'});
     return route.fulfill({status:404});
   });
+  const icon=page.locator('head link[rel="icon"][type="image/svg+xml"]');
   await page.goto(origin+'/admin/#magic-link=sample');
   await page.locator('[data-account]').waitFor();
   assert.equal(page.url(),origin+'/admin/');
+  assert.equal(await icon.getAttribute('href'),'/assets/media/favicon.svg');
   await page.reload();
   await page.locator('[data-account]').waitFor();
   assert.equal(calls.filter(path=>path.endsWith('/exchange')).length,1);
@@ -100,5 +102,6 @@ test('hosted book preview renders all sections from the current templates',async
   await page.locator('[data-sign-in]').waitFor();
   assert.equal(await page.evaluate(()=>sessionStorage.length),0);
   assert.equal(page.url(),origin+'/admin/');
+  assert.equal(await icon.getAttribute('href'),'/assets/media/favicon.svg');
   assert.deepEqual(errors,[]);
 });
