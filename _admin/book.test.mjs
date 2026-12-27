@@ -87,6 +87,14 @@ test('all eight sections fit, save, reload, render through Jekyll and export wit
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
   }
+  await page.click('#tab-film');
+  const video=page.locator('[data-key="film.youtube_id"]');
+  await video.fill('https://youtube.com.example/watch?v=Ab-cd_12345');
+  assert.equal(await video.evaluate(el=>el.validity.valid),false);
+  assert.equal(await page.isVisible('[data-video-preview]'),false);
+  await video.fill('https://www.youtube.com/watch?v=Ab-cd_12345&t=42');
+  assert.equal(await video.inputValue(),'Ab-cd_12345');
+  assert.equal(await page.getAttribute('[data-video-preview]','href'),'https://www.youtube.com/watch?v=Ab-cd_12345');
   await page.click('#tab-excerpt');
   const date=page.locator('[data-key="excerpt.date"]');
   assert.equal(await date.getAttribute('type'),'date');
@@ -115,6 +123,7 @@ test('all eight sections fit, save, reload, render through Jekyll and export wit
   const download=page.waitForEvent('download');
   await page.click('#export');
   const source=await readFile(await (await download).path(),'utf8');
+  assert.equal(parse(source).film.youtube_id,'Ab-cd_12345');
   assert.equal(parse(source).excerpt.date,'February 29, 2028');
   assert.equal(parse(source).intro.title,'Temporary introduction');
   assert.deepEqual(parse(source).praise,row.values.praise);

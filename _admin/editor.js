@@ -1,3 +1,4 @@
+import {syncVideoField} from '/shell/video-field.js';
 import {dateInput,dateLabel} from './dates.js';
 import {mountAccessibleTabs} from '/shell/tabs.js';
 import {mountUnsavedChangesGuard} from '/shell/unsaved-changes.js';
@@ -14,7 +15,7 @@ const tabs={
   excerpt:['Excerpt','Featured excerpt','read','Use the public CrimeReads article link.'],
   reading:['Reading','Related essays','read','Keep the essays in series order.'],
   podcasts:['Listening','Podcasts & audio','read','Put the newest item first. Leave unverified dates and durations blank.'],
-  film:['Film','Book trailer','film','Keep the billing order and all sound attributions. Enter the 11-character YouTube ID.'],
+  film:['Film','Book trailer','film','Keep the billing order and all sound attributions. Paste the YouTube link or enter the video ID.'],
   retailers:['Retailers','Purchase links','buy','Use a secure link to each store’s book page.']
 };
 const labels={'intro.eyebrow':'Section label','intro.title':'Heading','intro.paragraphs':'Paragraph','description':'Search & social description'};
@@ -36,6 +37,14 @@ function state(){
 }
 async function action(op,done,token){
   if(busy)return;
+  if(['save','preview','export'].includes(op)){
+    const invalid=$('#panels input:invalid');
+    if(invalid){
+      $('#'+invalid.closest('[role=tabpanel]').getAttribute('aria-labelledby')).click();
+      if(invalid.closest('details'))invalid.closest('details').open=true;
+      invalid.reportValidity();return;
+    }
+  }
   busy=true;state();$('#error').textContent='';
   try{
     const res=await request((hosted?'/api/book/':'/')+op,op==='open'?{}:{method:'POST',
@@ -57,8 +66,8 @@ function field(f,path){
   const locked=row.fixed.includes(path.split('.')[0]);
   if(f.list){
     groups.set(path,f);
-    const controls=i=>locked?'':`<div class="row"><button data-move="${i}" data-list="${path}" ${i?'':'disabled'}>↑ Move up</button>
-      <button data-remove="${i}" data-list="${path}" ${value.length===1?'disabled':''}>Remove</button></div>`;
+    const controls=i=>locked?'':`<div class="row"><button aria-label="Move up · ${label} ${i+1}" data-move="${i}" data-list="${path}" ${i?'':'disabled'}>↑ Move up</button>
+      <button aria-label="Remove · ${label} ${i+1}" data-remove="${i}" data-list="${path}" ${value.length===1?'disabled':''}>Remove</button></div>`;
     const items=value.map((v,i)=>{
       const item=field({...f,list:false,label:label+' '+(i+1)},path+'.'+i);
       if(!f.fields)return `<div class="entry">${item}${controls(i)}</div>`;
@@ -70,6 +79,12 @@ function field(f,path){
   }
   if(f.fields)return f.fields.map(child=>field(child,path+'.'+child.name)).join('');
   const attr=`data-key="${path}" ${locked?'readonly':''}`;
+  if(f.name==='youtube_id')return `<div class="video-field">
+    <label class="field"><span>YouTube link or ID</span>
+    <input type="text" ${attr} value="${esc(value)}" spellcheck="false" autocapitalize="off" required></label>
+    <a data-video-preview hidden target="_blank" rel="noopener noreferrer">Preview trailer on YouTube ↗</a></div>`;
+  if(f.name==='duration')return `<label class="field"><span>Duration (minutes:seconds or hours:minutes:seconds)</span>
+    <input type="text" ${attr} placeholder="4:12" value="${esc(value)}"></label>`;
   const control=f.type==='text'?`<textarea rows="2" ${attr}>${esc(value)}</textarea>`:
     `<input type="${f.type==='date'?'date':f.name==='url'?'url':'text'}" ${attr} value="${esc(f.type==='date'?dateInput(value):value)}">`;
   return `<label class="field"><span>${label==='Url'?'URL':label}</span>${control}</label>`;
@@ -78,6 +93,11 @@ function draw(key){
   const form=$('#panel-'+key);
   const fields=row.fields.filter(f=>key==='details'?!Object.hasOwn(tabs,f.name):f.name===key);
   form.innerHTML=`<h2>${tabs[key][1]}</h2>`+fields.map(f=>field(f,f.name)).join('');
+  if(key==='film'){
+    const video=$('[data-key="film.youtube_id"]');
+    video.oninput=()=>syncVideoField(video,$('[data-video-preview]'),'youtube','Use a YouTube link or an 11-character ID.');
+    video.oninput();
+  }
 }
 function card(){
   const cover='<img class="cover" src="/assets/media/book-cover.webp" alt="Body and Blood cover">';
@@ -137,7 +157,11 @@ $('#panels').onclick=e=>{
   }else if(move!==undefined){
     index=Number(move)-1;
     [items[index],items[index+1]]=[items[index+1],items[index]];
-  }else if(confirm('Remove this entry from the draft?'))items.splice(Number(remove),1);
+  }else{
+    if(!confirm('Remove this entry from the draft?'))return;
+    items.splice(Number(remove),1);
+    index=Math.min(Number(remove),items.length-1);
+  }
   draw(active);
   const el=$('[data-key^="'+path+'.'+index+'."]')||$('[data-key="'+path+'.'+index+'"]');
   if(el?.closest('details'))el.closest('details').open=true;
