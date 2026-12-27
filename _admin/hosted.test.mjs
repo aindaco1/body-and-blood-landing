@@ -70,7 +70,7 @@ test('hosted book preview renders all sections from the current templates',async
     assert.equal(request.headers().authorization,'Bearer tab');
     if(request.method()!=='GET')assert.equal(request.headers()['x-dustwave-csrf'],'csrf');
     if(path.endsWith('/session'))return reply({csrfToken:'csrf'});
-    if(path.endsWith('/users'))return reply({email:'test@example.test',owner:true,users:[]});
+    if(path.endsWith('/users'))return reply({email:'test@example.test',owner:false,users:[]});
     if(path.endsWith('/logout'))return reply({ok:true});
     if(path.endsWith('/open'))return reply(current);
     if(path.endsWith('/preview'))return reply({book:{...current.values,publisher_url:row.publisher_url},token:'ok'});

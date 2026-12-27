@@ -89,3 +89,5 @@ iframe{display:block;margin:14px auto 0;border:0;width:100%;max-width:100%;heigh
 
 @media(hover:hover){[role=tab]:hover{color:var(--ivory)}}
 .entry .row{margin-top:-13px;margin-bottom:14px}
+.video-field {display:grid;gap:.6rem;min-width:0}
+.video-field a {color:var(--accent);text-underline-offset:.2em;justify-self:start;padding-block:.45rem}

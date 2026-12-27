@@ -15,7 +15,7 @@ For the owner, editors, and future coding agents. Use this guide for copy and li
 After [local setup](../README.md#local-setup), run `npm run preview:content`
 and visit [Website content](http://127.0.0.1:18816/). The eight tabs cover the
 introduction, metadata, praise, excerpt, essays, audio, film and retailers.
-Each field is plain text, a date or a public HTTPS link. The section preview updates
+In **Film**, paste the YouTube link or its eleven-character ID. Choose **Preview trailer on YouTube** to check it. The site saves only the ID. Under **Listening**, duration is elapsed time. Enter minutes and seconds or hours, minutes and seconds. Leave uncertain dates and durations blank. The section preview updates
 as you type. Choose **Preview** to check the whole Jekyll page in desktop
 and phone layouts. Preview disables scripts and links.
 
